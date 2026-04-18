@@ -1,0 +1,28 @@
+/* theme.css - Theme Toggle specific styles */
+
+/* Icons */
+.icon-sun,
+.icon-moon {
+    display: none;
+}
+
+[data-theme="light"] .icon-moon {
+    display: block;
+}
+
+[data-theme="dark"] .icon-sun {
+    display: block;
+}
+
+#theme-toggle {
+    padding: var(--spacing-xs);
+    border-radius: 50%;
+    color: var(--color-text);
+    background-color: transparent;
+    transition: background-color var(--transition-fast);
+}
+
+#theme-toggle:hover {
+    background-color: var(--color-bg-secondary);
+    color: var(--color-primary);
+}

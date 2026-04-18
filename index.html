@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的个人空间</title>
+    <meta name="description" content="个人博客与知识库，记录学习点滴与感悟。">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+
+    <link rel="stylesheet" href="styles/core.css">
+    <link rel="stylesheet" href="styles/layout.css">
+    <link rel="stylesheet" href="styles/components.css">
+    <link rel="stylesheet" href="styles/theme.css">
+    <link rel="stylesheet" href="styles/pages/blog.css">
+</head>
+
+<body>
+    <div id="app">
+        <header class="site-header">
+            <div class="container">
+                <button class="menu-toggle" aria-label="切换导航菜单" aria-expanded="false">
+                    <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none"
+                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <line x1="3" y1="12" x2="21" y2="12"></line>
+                        <line x1="3" y1="6" x2="21" y2="6"></line>
+                        <line x1="3" y1="18" x2="21" y2="18"></line>
+                    </svg>
+                </button>
+                <a href="index.html" class="logo">DevLog</a>
+                <nav class="main-nav" aria-label="主导航">
+                    <ul>
+                        <li><a href="index.html" class="active">博客首页</a></li>
+                        <li><a href="knowledge.html">个人知识库</a></li>
+                    </ul>
+                </nav>
+                <div class="header-actions">
+                    <button id="theme-toggle" aria-label="切换深色/浅色模式">
+                        <svg class="icon-sun" viewBox="0 0 24 24" width="20" height="20" stroke="currentColor"
+                            stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"
+                            aria-hidden="true">
+                            <circle cx="12" cy="12" r="5"></circle>
+                            <line x1="12" y1="1" x2="12" y2="3"></line>
+                            <line x1="12" y1="21" x2="12" y2="23"></line>
+                            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                            <line x1="1" y1="12" x2="3" y2="12"></line>
+                            <line x1="21" y1="12" x2="23" y2="12"></line>
+                            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                        </svg>
+                        <svg class="icon-moon" viewBox="0 0 24 24" width="20" height="20" stroke="currentColor"
+                            stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"
+                            aria-hidden="true">
+                            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <main class="site-main">
+            <div class="container blog-layout">
+                <section class="blog-feed" id="blog-feed" aria-live="polite">
+                    <div class="loading-state fade-in">正在加载文章...</div>
+                </section>
+
+                <aside class="sidebar">
+                    <div class="search-widget widget">
+                        <label for="global-search" class="sr-only">搜索博客文章</label>
+                        <input type="search" id="global-search" placeholder="搜索标题、内容或标签..." autocomplete="off">
+                        <label class="blog-checkbox">
+                            <input type="checkbox" id="blog-filter-favorite">
+                            <span>仅看收藏文章</span>
+                        </label>
+                        <button type="button" id="blog-clear-filters" class="btn-outline blog-clear-btn">清空筛选</button>
+                    </div>
+
+                    <div class="widget categories-widget">
+                        <h3>文章分类</h3>
+                        <ul id="category-list"></ul>
+                    </div>
+
+                    <div class="widget tags-widget">
+                        <h3>热门标签</h3>
+                        <div id="tag-list" class="tag-filter-list"></div>
+                    </div>
+
+                    <div class="widget favorites-widget">
+                        <h3>收藏文章</h3>
+                        <ul id="favorite-post-list" class="favorite-list" aria-live="polite">
+                            <li class="empty-hint">暂无收藏文章</li>
+                        </ul>
+                    </div>
+                </aside>
+            </div>
+        </main>
+
+        <footer class="site-footer">
+            <div class="container">
+                <p>&copy; 2026 个人博客. 使用原生 JS 构建。</p>
+            </div>
+        </footer>
+
+        <div id="post-modal" class="modal" role="dialog" aria-modal="true" aria-hidden="true"
+            aria-label="文章详情弹窗">
+            <div class="modal-content">
+                <button class="modal-close" aria-label="关闭文章详情">&times;</button>
+                <article id="modal-article"></article>
+            </div>
+        </div>
+    </div>
+
+    <script src="scripts/utils/storage.js"></script>
+    <script src="scripts/utils/sanitize.js"></script>
+    <script src="scripts/app.js"></script>
+    <script src="scripts/blog.js"></script>
+</body>
+
+</html>

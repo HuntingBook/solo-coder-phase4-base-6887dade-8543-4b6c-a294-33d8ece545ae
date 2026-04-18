@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>知识库 - 我的个人空间</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+
+    <link rel="stylesheet" href="styles/core.css">
+    <link rel="stylesheet" href="styles/layout.css">
+    <link rel="stylesheet" href="styles/components.css">
+    <link rel="stylesheet" href="styles/theme.css">
+    <link rel="stylesheet" href="styles/pages/knowledge.css">
+    <link href="https://cdn.jsdelivr.net/npm/quill@2.0.2/dist/quill.snow.css" rel="stylesheet" />
+</head>
+
+<body>
+    <div id="app">
+        <header class="site-header">
+            <div class="container">
+                <button class="menu-toggle" aria-label="切换导航和知识列表" aria-expanded="false">
+                    <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none"
+                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <line x1="3" y1="12" x2="21" y2="12"></line>
+                        <line x1="3" y1="6" x2="21" y2="6"></line>
+                        <line x1="3" y1="18" x2="21" y2="18"></line>
+                    </svg>
+                </button>
+                <a href="index.html" class="logo">DevLog</a>
+                <nav class="main-nav" aria-label="主导航">
+                    <ul>
+                        <li><a href="index.html">博客首页</a></li>
+                        <li><a href="knowledge.html" class="active">个人知识库</a></li>
+                    </ul>
+                </nav>
+                <div class="header-actions">
+                    <button id="theme-toggle" aria-label="切换深色/浅色模式">
+                        <svg class="icon-sun" viewBox="0 0 24 24" width="20" height="20" stroke="currentColor"
+                            stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"
+                            aria-hidden="true">
+                            <circle cx="12" cy="12" r="5"></circle>
+                            <line x1="12" y1="1" x2="12" y2="3"></line>
+                            <line x1="12" y1="21" x2="12" y2="23"></line>
+                            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                            <line x1="1" y1="12" x2="3" y2="12"></line>
+                            <line x1="21" y1="12" x2="23" y2="12"></line>
+                            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                        </svg>
+                        <svg class="icon-moon" viewBox="0 0 24 24" width="20" height="20" stroke="currentColor"
+                            stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"
+                            aria-hidden="true">
+                            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <main class="kb-layout">
+            <aside class="kb-sidebar" aria-label="知识列表侧栏">
+                <div id="kb-stats" class="kb-stats">
+                    <span id="kb-total-count">条目总数: 0</span>
+                    <span id="kb-last-updated">最近活动: --</span>
+                </div>
+
+                <button id="btn-new-item" class="btn btn-block" type="button">+ 新建条目</button>
+
+                <div class="widget kb-filter-widget">
+                    <label for="kb-search">搜索知识</label>
+                    <input type="search" id="kb-search" placeholder="搜索标题、内容、标签" autocomplete="off">
+
+                    <label for="kb-filter-category">分类筛选</label>
+                    <select id="kb-filter-category">
+                        <option value="all">全部分类</option>
+                    </select>
+
+                    <label for="kb-filter-status">状态筛选</label>
+                    <select id="kb-filter-status">
+                        <option value="all">全部状态</option>
+                        <option value="todo">待开始</option>
+                        <option value="doing">进行中</option>
+                        <option value="done">已完成</option>
+                    </select>
+
+                    <label class="kb-checkbox">
+                        <input type="checkbox" id="kb-filter-favorite">
+                        <span>仅显示收藏</span>
+                    </label>
+                </div>
+
+                <ul id="kb-list" class="kb-item-list" aria-live="polite"></ul>
+
+                <section class="widget kb-favorites-widget" aria-label="收藏知识条目">
+                    <h3>收藏条目</h3>
+                    <ul id="kb-favorite-list" class="favorite-list" aria-live="polite">
+                        <li class="empty-hint">暂无收藏条目</li>
+                    </ul>
+                </section>
+            </aside>
+
+            <section class="kb-main" id="kb-content-area">
+                <button id="kb-sidebar-toggle" class="btn-outline kb-sidebar-toggle" type="button"
+                    aria-label="打开知识列表">知识列表</button>
+
+                <section class="kb-dashboard" aria-label="学习进度仪表盘">
+                    <div class="metric-card">
+                        <span class="metric-label">总条目</span>
+                        <strong id="dashboard-total">0</strong>
+                    </div>
+                    <div class="metric-card">
+                        <span class="metric-label">已完成</span>
+                        <strong id="dashboard-done">0</strong>
+                    </div>
+                    <div class="metric-card">
+                        <span class="metric-label">收藏条目</span>
+                        <strong id="dashboard-favorite">0</strong>
+                    </div>
+                    <div class="metric-card">
+                        <span class="metric-label">平均进度</span>
+                        <strong id="dashboard-progress">0%</strong>
+                    </div>
+                </section>
+
+                <section class="kb-charts" aria-label="学习图表">
+                    <article class="widget chart-card">
+                        <h3>总体进度</h3>
+                        <svg class="progress-ring" viewBox="0 0 120 120" aria-label="总体进度环图">
+                            <circle cx="60" cy="60" r="52" class="ring-bg"></circle>
+                            <circle cx="60" cy="60" r="52" class="ring-data" id="chart-progress-ring"></circle>
+                            <text x="60" y="66" text-anchor="middle" id="chart-progress-text">0%</text>
+                        </svg>
+                    </article>
+
+                    <article class="widget chart-card">
+                        <h3>分类分布</h3>
+                        <div id="chart-category-bars" class="category-bars"></div>
+                    </article>
+
+                    <article class="widget chart-card chart-wide">
+                        <h3>最近 7 天学习时长</h3>
+                        <svg id="chart-weekly-trend" class="weekly-trend" aria-label="7 天学习时长趋势图"></svg>
+                        <div id="chart-weekly-labels" class="weekly-labels"></div>
+                    </article>
+                </section>
+
+                <div id="empty-state" class="empty-state">
+                    <h2>请选择一个条目或创建新条目</h2>
+                    <p>开始构建您的个人知识体系。</p>
+                </div>
+
+                <section id="editor-view" class="hidden" aria-label="知识编辑器">
+                    <div class="editor-header">
+                        <input type="text" id="item-title" class="editor-title-input" placeholder="无标题笔记">
+                        <div class="editor-actions">
+                            <span id="save-status" class="save-status">已保存</span>
+                            <button id="btn-save" class="btn btn-sm" type="button">保存</button>
+                            <button id="btn-delete" class="btn-outline btn-danger btn-sm" type="button"
+                                aria-label="删除条目">
+                                <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2"
+                                    fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                    <polyline points="3 6 5 6 21 6"></polyline>
+                                    <path
+                                        d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2">
+                                    </path>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="editor-meta-bar">
+                        <div class="meta-group">
+                            <label for="item-category" class="meta-label">
+                                <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2"
+                                    fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                    <path
+                                        d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z">
+                                    </path>
+                                </svg>
+                                分类
+                            </label>
+                            <select id="item-category" class="meta-select">
+                                <option value="未分类">未分类</option>
+                                <option value="前端">前端</option>
+                                <option value="后端">后端</option>
+                            </select>
+                        </div>
+
+                        <div class="meta-separator"></div>
+
+                        <div class="meta-group">
+                            <label for="item-status" class="meta-label">状态</label>
+                            <select id="item-status" class="meta-select">
+                                <option value="todo">待开始</option>
+                                <option value="doing">进行中</option>
+                                <option value="done">已完成</option>
+                            </select>
+                        </div>
+
+                        <div class="meta-separator"></div>
+
+                        <div class="meta-group">
+                            <label for="item-progress" class="meta-label">进度</label>
+                            <div class="progress-control">
+                                <input type="range" id="item-progress" min="0" max="100" value="0" class="meta-range">
+                                <span id="item-progress-value" class="meta-value">0%</span>
+                            </div>
+                        </div>
+
+                        <div class="meta-separator"></div>
+
+                        <div class="meta-group flex-grow">
+                            <label for="item-tags" class="meta-label">
+                                <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2"
+                                    fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                    <path
+                                        d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z">
+                                    </path>
+                                    <line x1="7" y1="7" x2="7.01" y2="7"></line>
+                                </svg>
+                                标签
+                            </label>
+                            <input type="text" id="item-tags" class="meta-input" placeholder="添加标签...">
+                        </div>
+                    </div>
+
+                    <div id="editor-container" class="kb-editor-wrapper">
+                        <div id="editor"></div>
+                    </div>
+                    <div class="editor-status">
+                        <span id="editor-block-type">段落</span>
+                        <span class="editor-hint">代码块中按 Esc 或 Ctrl/Cmd+Enter 退出</span>
+                        <span id="editor-word-count">0 字</span>
+                    </div>
+                    <p id="editor-feedback" class="editor-feedback" aria-live="polite"></p>
+
+                    <section class="widget record-widget" aria-label="学习成果记录">
+                        <h3>学习成果记录</h3>
+                        <form id="record-form" class="record-form">
+                            <label for="record-date">日期</label>
+                            <input type="date" id="record-date" required>
+
+                            <label for="record-duration">学习时长（分钟）</label>
+                            <input type="number" id="record-duration" min="0" value="30" required>
+
+                            <label for="record-type">笔记类型</label>
+                            <select id="record-type">
+                                <option value="text">文本总结</option>
+                                <option value="outline">结构化提纲</option>
+                                <option value="code">代码片段</option>
+                            </select>
+
+                            <label for="record-summary">成果内容</label>
+                            <textarea id="record-summary" rows="3" placeholder="记录今天的学习产出..." required></textarea>
+
+                            <button type="submit" class="btn" id="btn-add-record">添加记录</button>
+                        </form>
+
+                        <p id="record-empty" class="empty-hint">暂无学习记录</p>
+                        <ul id="record-list" class="record-list"></ul>
+                    </section>
+                </section>
+            </section>
+        </main>
+
+        <div id="kb-overlay" class="kb-overlay" aria-hidden="true"></div>
+    </div>
+
+    <div id="kb-confirm-modal" class="modal kb-confirm-modal" role="dialog" aria-modal="true" aria-hidden="true"
+        aria-labelledby="kb-confirm-title" aria-describedby="kb-confirm-message">
+        <div class="modal-content kb-confirm-content">
+            <h3 id="kb-confirm-title" class="kb-confirm-title">确认删除</h3>
+            <p id="kb-confirm-message" class="kb-confirm-message"></p>
+            <div class="kb-confirm-actions">
+                <button id="kb-confirm-cancel" class="btn btn-outline kb-confirm-cancel" type="button">取消</button>
+                <button id="kb-confirm-ok" class="btn kb-confirm-ok" type="button">删除</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/quill@2.0.2/dist/quill.js"></script>
+    <script src="scripts/utils/storage.js"></script>
+    <script src="scripts/utils/sanitize.js"></script>
+    <script src="scripts/app.js"></script>
+    <script src="scripts/knowledge.js"></script>
+</body>
+
+</html>
