@@ -298,6 +298,136 @@
     text-align: center;
 }
 
+/* Recent Records Section */
+.kb-recent-records {
+    display: block;
+}
+
+.recent-records-card {
+    min-height: 120px;
+}
+
+.recent-records-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--spacing-sm);
+    margin-bottom: var(--spacing-md);
+    padding-bottom: var(--spacing-sm);
+    border-bottom: 1px solid var(--color-border);
+}
+
+.recent-records-header h3 {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.recent-records-filters {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--spacing-sm);
+}
+
+.recent-records-filters .kb-checkbox {
+    margin: 0;
+    font-size: 0.85rem;
+}
+
+.recent-records-filters select {
+    font-size: 0.85rem;
+    padding: 4px 8px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius);
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    min-width: 100px;
+}
+
+.recent-records-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-sm);
+}
+
+.recent-record-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: var(--spacing-md);
+    padding: var(--spacing-sm);
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius);
+    background-color: var(--color-bg);
+    transition: border-color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.recent-record-item:hover {
+    border-color: var(--color-primary);
+    background-color: var(--color-bg-secondary);
+}
+
+.recent-record-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.recent-record-title {
+    font-weight: 600;
+    font-size: 0.95rem;
+    margin-bottom: 4px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.recent-record-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--spacing-xs);
+    font-size: 0.8rem;
+    color: var(--color-text-secondary);
+    margin-bottom: 4px;
+}
+
+.recent-record-meta span:not(:last-child)::after {
+    content: '·';
+    margin-left: var(--spacing-xs);
+    color: var(--color-border);
+}
+
+.recent-record-knowledge {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 2px;
+    font-size: 0.8rem;
+    color: var(--color-text-secondary);
+}
+
+.recent-record-kb-label {
+    opacity: 0.7;
+}
+
+.recent-record-kb-title {
+    font-weight: 500;
+    color: var(--color-text);
+}
+
+.recent-record-kb-category {
+    color: var(--color-primary);
+}
+
+.btn-jump-kb {
+    flex-shrink: 0;
+    align-self: center;
+    padding: 4px 10px;
+    font-size: 0.8rem;
+}
+
 /* Editor Header Redesign */
 .editor-header {
     display: flex;
@@ -593,6 +723,27 @@
 
     .meta-separator {
         display: none;
+    }
+
+    /* Mobile adjustments for Recent Records */
+    .recent-records-header {
+        flex-direction: column;
+        align-items: stretch;
+        gap: var(--spacing-sm);
+    }
+
+    .recent-records-filters {
+        justify-content: space-between;
+    }
+
+    .recent-record-item {
+        flex-direction: column;
+        align-items: stretch;
+        gap: var(--spacing-sm);
+    }
+
+    .btn-jump-kb {
+        align-self: flex-end;
     }
 }
 

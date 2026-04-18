@@ -140,6 +140,10 @@ function initKnowledgeBase() {
             status: 'all',
             favoriteOnly: false
         },
+        recentRecordsFilters: {
+            last7DaysOnly: true,
+            category: 'all'
+        },
         editorRuntime: {
             isDirty: false,
             lastSavedContent: '',
@@ -205,7 +209,12 @@ function initKnowledgeBase() {
             confirmTitle: document.getElementById('kb-confirm-title'),
             confirmMessage: document.getElementById('kb-confirm-message'),
             confirmCancelBtn: document.getElementById('kb-confirm-cancel'),
-            confirmOkBtn: document.getElementById('kb-confirm-ok')
+            confirmOkBtn: document.getElementById('kb-confirm-ok'),
+            // Recent records UI
+            recentRecordsList: document.getElementById('recent-records-list'),
+            recentRecordsEmpty: document.getElementById('recent-records-empty'),
+            recentFilterLast7Days: document.getElementById('recent-filter-last-7-days'),
+            recentFilterCategory: document.getElementById('recent-filter-category')
         };
     }
 
@@ -453,6 +462,21 @@ function initKnowledgeBase() {
                 }
             });
         }
+
+        // Recent records filters
+        if (ui.recentFilterLast7Days) {
+            ui.recentFilterLast7Days.addEventListener('change', (e) => {
+                state.recentRecordsFilters.last7DaysOnly = Boolean(e.target.checked);
+                renderRecentRecords(state, ui);
+            });
+        }
+
+        if (ui.recentFilterCategory) {
+            ui.recentFilterCategory.addEventListener('change', (e) => {
+                state.recentRecordsFilters.category = e.target.value;
+                renderRecentRecords(state, ui);
+            });
+        }
     }
 
     function refreshListAndDashboard(state, ui) {
@@ -477,6 +501,7 @@ function initKnowledgeBase() {
         renderStats(allItems, ui);
         renderFavoriteKnowledgeWidget(ui);
         renderDashboard(allItems, allRecords, ui);
+        renderRecentRecords(state, ui);
 
         if (state.currentItemId) {
             const exists = allItems.some(item => item.id === state.currentItemId);
@@ -824,6 +849,102 @@ function initKnowledgeBase() {
         ui.weeklyTrendLabels.innerHTML = days
             .map(day => `<span>${String(day.getMonth() + 1).padStart(2, '0')}/${String(day.getDate()).padStart(2, '0')}</span>`)
             .join('');
+    }
+
+    function renderRecentRecords(state, ui) {
+        if (!ui.recentRecordsList || !ui.recentRecordsEmpty) return;
+
+        const allItems = window.storage.getKnowledgeItems();
+        const allRecords = window.storage.getLearningRecords();
+
+        const itemMap = allItems.reduce((acc, item) => {
+            acc[item.id] = item;
+            return acc;
+        }, {});
+
+        const categories = buildMergedCategories(allItems);
+        const currentCategoryCheck = state.recentRecordsFilters.category;
+
+        if (ui.recentFilterCategory) {
+            ui.recentFilterCategory.innerHTML = `<option value="all">全部分类</option>` +
+                categories.map(cat => {
+                    const selected = cat === currentCategoryCheck ? 'selected' : '';
+                    return `<option value="${globalEscapeHtml(cat)}" ${selected}>${globalEscapeHtml(cat)}</option>`;
+                }).join('');
+            ui.recentFilterCategory.value = currentCategoryCheck;
+        }
+
+        let filteredRecords = allRecords.slice();
+
+        if (state.recentRecordsFilters.last7DaysOnly) {
+            const sevenDaysAgo = new Date();
+            sevenDaysAgo.setHours(0, 0, 0, 0);
+            sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+
+            filteredRecords = filteredRecords.filter(record => {
+                const recordDate = new Date(record.date);
+                return recordDate >= sevenDaysAgo;
+            });
+        }
+
+        if (state.recentRecordsFilters.category !== 'all') {
+            filteredRecords = filteredRecords.filter(record => {
+                const item = itemMap[record.knowledgeId];
+                return item && item.category === state.recentRecordsFilters.category;
+            });
+        }
+
+        filteredRecords = filteredRecords
+            .filter(record => itemMap[record.knowledgeId])
+            .sort((a, b) => new Date(b.date) - new Date(a.date));
+
+        if (!filteredRecords.length) {
+            ui.recentRecordsList.innerHTML = '';
+            ui.recentRecordsEmpty.classList.remove('hidden');
+            return;
+        }
+
+        ui.recentRecordsEmpty.classList.add('hidden');
+        ui.recentRecordsList.innerHTML = filteredRecords.map(record => {
+            const item = itemMap[record.knowledgeId];
+            const noteTypeLabel = {
+                'text': '文本总结',
+                'outline': '结构化提纲',
+                'code': '代码片段'
+            }[record.noteType] || record.noteType;
+
+            return `
+                <li class="recent-record-item" data-record-id="${escapeHtml(record.id)}" data-knowledge-id="${escapeHtml(record.knowledgeId)}">
+                    <div class="recent-record-content">
+                        <div class="recent-record-title">${escapeHtml(record.summary)}</div>
+                        <div class="recent-record-meta">
+                            <span class="recent-record-date">${new Date(record.date).toLocaleDateString()}</span>
+                            <span class="recent-record-duration">${record.durationMin} 分钟</span>
+                            <span class="recent-record-type">${escapeHtml(noteTypeLabel)}</span>
+                        </div>
+                        <div class="recent-record-knowledge">
+                            <span class="recent-record-kb-label">关联知识：</span>
+                            <span class="recent-record-kb-title">${escapeHtml(item.title || '未命名')}</span>
+                            <span class="recent-record-kb-category">· ${escapeHtml(item.category || '未分类')}</span>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-outline btn-sm btn-jump-kb" data-knowledge-id="${escapeHtml(record.knowledgeId)}" aria-label="跳转到关联知识条目">
+                        查看
+                    </button>
+                </li>
+            `;
+        }).join('');
+
+        if (ui.recentRecordsList) {
+            ui.recentRecordsList.querySelectorAll('.btn-jump-kb').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const knowledgeId = e.currentTarget.dataset.knowledgeId;
+                    if (knowledgeId) {
+                        loadItem(state, ui, knowledgeId);
+                    }
+                });
+            });
+        }
     }
 
     function seedEditorFieldDefaults(ui) {

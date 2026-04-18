@@ -151,6 +151,25 @@
                     </article>
                 </section>
 
+                <section class="kb-recent-records" aria-label="最近学习记录">
+                    <article class="widget recent-records-card">
+                        <div class="recent-records-header">
+                            <h3>最近学习记录</h3>
+                            <div class="recent-records-filters">
+                                <label class="kb-checkbox">
+                                    <input type="checkbox" id="recent-filter-last-7-days" checked>
+                                    <span>仅最近 7 天</span>
+                                </label>
+                                <select id="recent-filter-category">
+                                    <option value="all">全部分类</option>
+                                </select>
+                            </div>
+                        </div>
+                        <p id="recent-records-empty" class="empty-hint">暂无学习记录</p>
+                        <ul id="recent-records-list" class="recent-records-list"></ul>
+                    </article>
+                </section>
+
                 <div id="empty-state" class="empty-state">
                     <h2>请选择一个条目或创建新条目</h2>
                     <p>开始构建您的个人知识体系。</p>
